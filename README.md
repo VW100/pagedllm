@@ -86,7 +86,7 @@ Compiling the kernel needs `nvcc` from the same CUDA version as PyTorch.
 - The comparison is with fixed batches in arrival order, which is a simple baseline. Production servers such as vLLM would be much closer, or faster. I have not compared with them.
 - Answer lengths are fixed in advance to those of the human answers in the [Dolly](https://huggingface.co/datasets/databricks/databricks-dolly-15k) dataset, so that every system produces the same number of tokens.
 - Speculative decoding handles one sequence at a time and is not part of the batched engine.
-- The kernel keeps each sequence's scores in shared memory, which limits a sequence to about 11,700 tokens.
+- A sequence can be at most 8,192 tokens long, question and answer together, because the table of position rotations is built for that many positions.
 - One GPU, half precision, and Qwen2 or Qwen2.5 models only.
 
 MIT licence.
