@@ -1,3 +1,4 @@
+import contextlib
 import random
 
 import pytest
@@ -6,6 +7,8 @@ from conftest import greedy_reference, make_pair
 
 from pagedllm import Engine, Request
 from pagedllm.cache import BlockPool, OutOfBlocks
+from pagedllm.graphs import DecodeGraphs
+from pagedllm.model import Model
 from pagedllm.speculative import SingleSequence
 
 
@@ -19,10 +22,11 @@ def test_logits_match_hugging_face(tmp_path, seed):
     ids = prompts(1, random.Random(seed), 80)[0] + [1, 2, 3]
     with torch.no_grad():
         want = hf(torch.tensor([ids])).logits[0]
-    seq = SingleSequence(model, 128, block_size=8)
-    split = len(ids) // 2  # the second half is computed on top of a cached first half
-    got = torch.cat([seq.feed(ids[:split]), seq.feed(ids[split:-1]), seq.feed(ids[-1:])])
-    torch.testing.assert_close(got, want, atol=2e-4, rtol=2e-4)
+    for sizes in ([len(ids)], [len(ids) // 2, len(ids)], [20, 7, 1, 16, 3, len(ids)]):
+        seq, got = SingleSequence(model, 128, block_size=8), []  # later parts are computed on top of earlier ones
+        while seq.length < len(ids):
+            got.append(seq.feed(ids[seq.length:seq.length + sizes[len(got)]]))
+        torch.testing.assert_close(torch.cat(got), want, atol=2e-4, rtol=2e-4)
 
 
 @pytest.mark.parametrize("blocks,batch,share", [(400, 16, True), (400, 16, False), (26, 16, True), (400, 1, True)])
@@ -82,6 +86,69 @@ def test_pool_recycles_the_least_recently_used_prefix():
     assert pool.match([5, 6])[0] == []                   # one token must be left to compute
 
 
+class StandInGraph:
+    """Replays by calling the model again. Lets the recording and padding be tested without a GPU."""
+
+    def pool(self):
+        return None
+
+    def replay(self):
+        model, args, output = self.call
+        with torch.inference_mode():
+            output.copy_(model(*args))
+
+
+def stand_in(graphs, monkeypatch):
+    real, calls = graphs.model, []
+
+    class Recorder:
+        embed_tokens = real.embed_tokens
+
+        def __call__(self, *args):
+            calls.append((real, args, real(*args)))
+            return calls[-1][-1]
+
+    @contextlib.contextmanager
+    def record(graph, pool=None):
+        yield
+        graph.call = calls[-1]
+
+    graphs.model = Recorder()
+    monkeypatch.setattr(torch.cuda, "CUDAGraph", StandInGraph)
+    monkeypatch.setattr(torch.cuda, "graph", record)
+
+
+def test_graphs_match_ordinary_steps(tmp_path, monkeypatch):
+    """Computes every decoding step both ways, while batches grow, shrink and get paused."""
+    model = make_pair(tmp_path, hidden=256)[1]
+    if torch.cuda.is_available():
+        model = Model.load(tmp_path / "model0")
+    rng, checked = random.Random(0), []
+
+    def both_ways(owner):
+        graphs = owner.graphs
+        if not torch.cuda.is_available():
+            stand_in(graphs, monkeypatch)
+        def step(batch):
+            want = model(batch, owner.cache).clone()
+            got = graphs(batch)
+            torch.testing.assert_close(got, want, atol=2e-2, rtol=2e-2)
+            checked.append(len(want))
+            return got
+        owner.graphs = step
+        return graphs
+
+    engine = Engine(model, 60, block_size=4, max_batch=12, graphs=True)
+    graphs = both_ways(engine)
+    engine.run([Request(p, rng.randrange(1, 60)) for p in prompts(30, rng)])
+    assert engine.stats["preemptions"] > 0 and 1 < len(graphs.graphs) < len(checked) / 5
+    seq = SingleSequence(model, 256)
+    seq.graphs = seq.graphs or DecodeGraphs(model, seq.cache, 16, 16)
+    both_ways(seq)
+    for n in (40, 1, 5, 1, 9, 16, 2):
+        seq.feed([rng.randrange(97) for _ in range(n)])
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU")
 @pytest.mark.parametrize("hidden", [256, 512])  # head sizes 64 and 128
 def test_cuda_kernel_matches_portable_attention(hidden):
@@ -99,3 +166,5 @@ def test_cuda_kernel_matches_portable_attention(hidden):
         k, v = (t[blocks].transpose(0, 1).flatten(1, 2)[:, :n].repeat_interleave(heads // kv, 0).float() for t in (keys, values))
         want = torch.nn.functional.scaled_dot_product_attention(query[row].float()[:, None], k, v)[:, 0]
         torch.testing.assert_close(got[row].float(), want, atol=4e-3, rtol=4e-3)
+    with pytest.raises(RuntimeError, match="contiguous"):  # one row repeated without copying it
+        cuda_kernel().decode_attention(query, keys, values, table[:1].expand(b, -1), lengths, 640)

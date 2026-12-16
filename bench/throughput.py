@@ -30,10 +30,11 @@ def report(name, seconds, latency, **extra):
     print({k: round(v, 2) if isinstance(v, float) else v for k, v in row.items()}, flush=True)
 
 
-def run_engine(kernel, max_batch, blocks=4096):
+def run_engine(max_batch, kernel="cuda", graphs=True, blocks=4096):
     model = Model.load(folder, kernel=kernel)
-    engine = Engine(model, blocks, max_batch=max_batch)
-    engine.run([Request(q, 8) for q, _ in jobs[:8]])  # warm-up
+    engine = Engine(model, blocks, max_batch=max_batch, graphs=graphs)
+    engine.run([Request(q, n) for q, n in workload(tok, 256, seed=1)])  # warm-up, which also records the graphs
+    engine.stats = dict.fromkeys(engine.stats, 0)
     requests, used, held = [Request(q, n) for q, n in jobs], [], []
     torch.cuda.synchronize()
     start = time.perf_counter()
@@ -46,7 +47,8 @@ def run_engine(kernel, max_batch, blocks=4096):
             held.append(len({b for r in engine.running for b in r.blocks}) * engine.block_size)
     seconds = time.perf_counter() - start
     assert all(len(r.output) == n for r, (_, n) in zip(requests, jobs))
-    report(f"engine, {kernel} attention", seconds, [r.finished - start for r in requests], max_batch=max_batch,
+    name = "engine" if graphs else "engine without graphs" if kernel == "cuda" else "engine without graphs or kernel"
+    report(name, seconds, [r.finished - start for r in requests], max_batch=max_batch,
            tokens_per_cache_slot=float(np.sum(used) / np.sum(held)), **engine.stats)
     del engine, model
     torch.cuda.empty_cache()
@@ -74,8 +76,9 @@ def run_static(batch):
 
 
 for size in (32, 64, 128):
-    run_engine("cuda", size)
-run_engine("copy", 64)
+    run_engine(size)
+run_engine(128, graphs=False)
+run_engine(128, kernel="copy", graphs=False)
 for size in (32, 64):
     run_static(size)
 save(args.out, dict(model=args.model, requests=len(jobs), output_tokens=wanted, rows=results))

@@ -18,13 +18,21 @@ args = p.parse_args()
 folder = fetch(args.model)
 tok, model = AutoTokenizer.from_pretrained(folder), Model.load(folder)
 rows = dolly()
-system = "You answer customer questions. Use these notes.\n" + "\n".join(r["response"] for r in rows[:40])
-system = tok.decode(tok(system)["input_ids"][:1500])
-prompts = [chat(tok, r["instruction"], system) for r in rows[100:100 + args.requests]]
+
+
+def make(notes, questions):
+    system = "You answer customer questions. Use these notes.\n" + "\n".join(r["response"] for r in notes)
+    system = tok.decode(tok(system)["input_ids"][:1500])
+    return [chat(tok, r["instruction"], system) for r in questions]
+
+
+prompts = make(rows[:40], rows[100:100 + args.requests])
+warm_up = make(rows[40:80], rows[500:500 + args.requests])
 out = []
 for share in (False, True):
     engine = Engine(model, 4096, max_batch=64, share_prefixes=share)
-    engine.run([Request([1, 2, 3], 4)])
+    engine.run([Request(q, 32) for q in warm_up])  # also records the graphs
+    engine.stats = dict.fromkeys(engine.stats, 0)
     torch.cuda.synchronize()
     start = time.perf_counter()
     done = engine.run([Request(q, 32) for q in prompts])

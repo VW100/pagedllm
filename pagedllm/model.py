@@ -55,6 +55,9 @@ class Batch:
         return all(n == 1 for n in self.new_tokens)
 
 
+MAX_LENGTH = 8192  # tokens in one sequence
+
+
 class RMSNorm(nn.Module):
     def __init__(self, dim, eps):
         super().__init__()
@@ -160,7 +163,7 @@ class Model(nn.Module):
         if self._rope is None:
             d = self.config.head_dim
             freq = self.config.rope_theta ** (-torch.arange(0, d, 2, device=positions.device).float() / d)
-            angles = torch.arange(min(self.config.max_length, 8192), device=positions.device).float()[:, None] * freq
+            angles = torch.arange(min(self.config.max_length, MAX_LENGTH), device=positions.device).float()[:, None] * freq
             self._rope = angles.cos()[:, None], angles.sin()[:, None]
         return self._rope[0][positions], self._rope[1][positions]
 

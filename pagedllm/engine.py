@@ -9,7 +9,8 @@ import numpy as np
 import torch
 
 from .cache import BlockPool, OutOfBlocks, PagedCache
-from .model import Batch, Model
+from .graphs import DecodeGraphs
+from .model import MAX_LENGTH, Batch, Model
 
 
 @dataclass(eq=False)
@@ -39,11 +40,14 @@ class Request:
 
 class Engine:
     def __init__(self, model: Model, num_blocks: int, block_size: int = 16, max_batch: int = 64,
-                 prefill_budget: int = 4096, share_prefixes: bool = True, seed: int = 0):
+                 prefill_budget: int = 4096, share_prefixes: bool = True, seed: int = 0, graphs: bool | None = None):
+        """`graphs` replays decoding steps as CUDA graphs. By default they are used whenever the CUDA kernel is."""
         weight = model.embed_tokens.weight
         self.model, self.device = model, weight.device
         self.pool = BlockPool(num_blocks, block_size, share_prefixes)
-        self.cache = PagedCache(model.config, num_blocks, block_size, self.device, weight.dtype)
+        self.cache = PagedCache(model.config, num_blocks + 1, block_size, self.device, weight.dtype)  # 1 for padding
+        use_graphs = model.kernel == "cuda" if graphs is None else graphs
+        self.graphs = DecodeGraphs(model, self.cache, num_blocks, num_blocks) if use_graphs else None
         self.block_size, self.max_batch, self.prefill_budget = block_size, max_batch, prefill_budget
         self.waiting: deque[Request] = deque()
         self.running: list[Request] = []
@@ -51,8 +55,8 @@ class Engine:
         self.stats = dict(prefill_steps=0, decode_steps=0, preemptions=0, reused_tokens=0, peak_batch=0)
 
     def submit(self, request: Request):
-        need = -(-(len(request.prompt) + request.max_new_tokens) // self.block_size)
-        if not request.prompt or need > self.pool.num_blocks:
+        total = len(request.prompt) + request.max_new_tokens
+        if not request.prompt or total > min(self.pool.num_blocks * self.block_size, MAX_LENGTH):
             raise ValueError("the prompt is empty or the request can never fit in the cache")
         request.submitted = time.perf_counter()
         self.waiting.append(request)
@@ -74,7 +78,9 @@ class Engine:
             batch = self._extend()
             self.stats["decode_steps"] += 1
         self.stats["peak_batch"] = max(self.stats["peak_batch"], len(self.running))
-        tokens = self._sample(self.model(self._pack(batch), self.cache), batch)
+        packed = self._pack(batch)
+        logits = self.graphs(packed) if self.graphs and packed.decode else self.model(packed, self.cache)
+        tokens = self._sample(logits, batch)
         now, done = time.perf_counter(), []
         for request, token in zip(batch, tokens):
             self._record(request)

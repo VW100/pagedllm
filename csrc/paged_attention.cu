@@ -98,7 +98,8 @@ torch::Tensor decode_attention(const torch::Tensor& query, const torch::Tensor& 
     TORCH_CHECK(query.is_cuda() && query.dim() == 3 && keys.dim() == 4, "expected CUDA tensors");
     for (const auto& t : {query, keys, values})
         TORCH_CHECK(t.scalar_type() == torch::kHalf && t.is_contiguous(), "expected contiguous float16 tensors");
-    TORCH_CHECK(table.scalar_type() == torch::kInt && lengths.scalar_type() == torch::kInt, "expected int32 indices");
+    for (const auto& t : {table, lengths})
+        TORCH_CHECK(t.scalar_type() == torch::kInt && t.is_contiguous(), "expected contiguous int32 indices");
     const int batch = query.size(0), heads = query.size(1), dim = query.size(2);
     const int kv_heads = keys.size(1), block_size = keys.size(2);
     TORCH_CHECK(heads % kv_heads == 0 && keys.size(3) == dim, "head layout does not match");

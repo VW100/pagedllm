@@ -32,7 +32,8 @@ def title(ax, head, sub):
 def throughput():
     data = read("throughput")
     rows = sorted(data["rows"], key=lambda r: r["tokens_per_second"])
-    names = {"engine, cuda attention": "This engine", "engine, copy attention": "This engine without the CUDA kernel",
+    names = {"engine": "This engine", "engine without graphs": "Without CUDA graphs",
+             "engine without graphs or kernel": "Without CUDA graphs or kernel",
              "Hugging Face, static batches": "Hugging Face, fixed batches"}
     fig, ax = plt.subplots(figsize=(8, 0.5 * len(rows) + 1))
     colors = [MUTED if r["name"].startswith("Hugging") else BLUE for r in rows]
