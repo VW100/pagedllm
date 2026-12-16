@@ -50,7 +50,7 @@ Fitting the timings shows why. One pass takes 24 ms for the small model and 36 m
 | [`csrc/paged_attention.cu`](csrc/paged_attention.cu) | Attention over a paged cache |
 | [`pagedllm/cache.py`](pagedllm/cache.py) | Block allocation, reference counts, prefix sharing |
 | [`pagedllm/engine.py`](pagedllm/engine.py) | Scheduling, batching and pausing |
-| [`pagedllm/model.py`](pagedllm/model.py) | Qwen2 and Llama style models, loading Hugging Face weights |
+| [`pagedllm/model.py`](pagedllm/model.py) | Qwen2 and Qwen2.5, loading Hugging Face weights |
 | [`pagedllm/speculative.py`](pagedllm/speculative.py) | Speculative decoding |
 
 ## How it was tested
@@ -87,6 +87,6 @@ Compiling the kernel needs `nvcc` from the same CUDA version as PyTorch.
 - Answer lengths are fixed in advance to those of the human answers in the [Dolly](https://huggingface.co/datasets/databricks/databricks-dolly-15k) dataset, so that every system produces the same number of tokens.
 - Speculative decoding handles one sequence at a time and is not part of the batched engine.
 - The kernel keeps each sequence's scores in shared memory, which limits a sequence to about 11,700 tokens.
-- One GPU, half precision, and Qwen2 or Llama style models only.
+- One GPU, half precision, and Qwen2 or Qwen2.5 models only.
 
 MIT licence.
