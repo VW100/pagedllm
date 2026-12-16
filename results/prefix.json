@@ -1,0 +1,25 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "requests": 128,
+ "rows": [
+  {
+   "shared": false,
+   "seconds": 44.264280362000136,
+   "prompt_tokens": 195600,
+   "reused_tokens": 0,
+   "peak_batch": 42,
+   "preemptions": 3,
+   "mean_time_to_first_token": 20.75873013516407
+  },
+  {
+   "shared": true,
+   "seconds": 6.932249848000083,
+   "prompt_tokens": 195600,
+   "reused_tokens": 191008,
+   "peak_batch": 64,
+   "preemptions": 0,
+   "mean_time_to_first_token": 2.4508718906875373
+  }
+ ],
+ "device": "Tesla T4"
+}

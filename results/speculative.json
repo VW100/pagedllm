@@ -1,0 +1,333 @@
+{
+ "target": "Qwen/Qwen2.5-3B-Instruct",
+ "draft": "Qwen/Qwen2.5-0.5B-Instruct",
+ "tokens": 160,
+ "prompts": 12,
+ "rows": [
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 1,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 22.55977259008703,
+   "speedup": 0.8134588294247341,
+   "acceptance": 0.9193227091633466
+  },
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 2,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 25.31466768390632,
+   "speedup": 0.9127946595736114,
+   "acceptance": 0.8780313837375179
+  },
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 3,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 26.311162294809446,
+   "speedup": 0.948726198177396,
+   "acceptance": 0.8408953418027828
+  },
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 4,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 26.790534428726886,
+   "speedup": 0.9660113677578139,
+   "acceptance": 0.7982646420824295
+  },
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 6,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 26.05591395333718,
+   "speedup": 0.9395224698934561,
+   "acceptance": 0.7251141552511415
+  },
+  {
+   "task": "code",
+   "temperature": 0.0,
+   "guesses": 8,
+   "baseline": 27.73314613357994,
+   "tokens_per_second": 25.419478500716153,
+   "speedup": 0.9165739212666412,
+   "acceptance": 0.676062091503268
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 1,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 22.57184873871774,
+   "speedup": 0.8213657817932528,
+   "acceptance": 0.9154228855721394
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 2,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 25.196927569707626,
+   "speedup": 0.9168896332616732,
+   "acceptance": 0.8567415730337079
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 3,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 26.08411828543782,
+   "speedup": 0.949173568187016,
+   "acceptance": 0.8065843621399177
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 4,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 26.112563363513612,
+   "speedup": 0.9502086545932003,
+   "acceptance": 0.7567567567567568
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 6,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 24.95027395716058,
+   "speedup": 0.9079141683076517,
+   "acceptance": 0.6748492678725236
+  },
+  {
+   "task": "maths",
+   "temperature": 0.0,
+   "guesses": 8,
+   "baseline": 27.48087300330139,
+   "tokens_per_second": 24.967414960090707,
+   "speedup": 0.9085379113353229,
+   "acceptance": 0.6515873015873016
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 1,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 20.421605825327315,
+   "speedup": 0.7315104938767146,
+   "acceptance": 0.6888694127957932
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 2,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 20.632364142780563,
+   "speedup": 0.7390599452865367,
+   "acceptance": 0.5782122905027933
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 3,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 19.496148893083497,
+   "speedup": 0.6983602380467985,
+   "acceptance": 0.4925117672229354
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 4,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 18.035392654884042,
+   "speedup": 0.646035336353048,
+   "acceptance": 0.42573221757322177
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 6,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 15.039764361955122,
+   "speedup": 0.5387306733028115,
+   "acceptance": 0.32823649337410804
+  },
+  {
+   "task": "writing",
+   "temperature": 0.0,
+   "guesses": 8,
+   "baseline": 27.91703741268417,
+   "tokens_per_second": 12.61844721434673,
+   "speedup": 0.4519980765800568,
+   "acceptance": 0.26068037974683544
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 1,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 22.486609437088017,
+   "speedup": 0.8058889835723104,
+   "acceptance": 0.8872549019607843
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 2,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 24.950800468779505,
+   "speedup": 0.8942021822078724,
+   "acceptance": 0.8402777777777778
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 3,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 26.303894535313695,
+   "speedup": 0.9426952022430962,
+   "acceptance": 0.8128342245989305
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 4,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 26.556551766390328,
+   "speedup": 0.9517500879836167,
+   "acceptance": 0.7786624203821656
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 6,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 25.920724220641226,
+   "speedup": 0.9289629080841922,
+   "acceptance": 0.7058823529411765
+  },
+  {
+   "task": "code",
+   "temperature": 1.0,
+   "guesses": 8,
+   "baseline": 27.902862423320805,
+   "tokens_per_second": 22.469305036807512,
+   "speedup": 0.8052688177979903,
+   "acceptance": 0.5769230769230769
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 1,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 22.52435983657305,
+   "speedup": 0.8047883805543786,
+   "acceptance": 0.8873653281096964
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 2,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 25.34419015093007,
+   "speedup": 0.9055400418044681,
+   "acceptance": 0.8529411764705882
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 3,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 25.531715222023454,
+   "speedup": 0.9122402543465152,
+   "acceptance": 0.775871926815323
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 4,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 26.269586329378154,
+   "speedup": 0.9386041598183879,
+   "acceptance": 0.759375
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 6,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 25.58531173861807,
+   "speedup": 0.9141552412365533,
+   "acceptance": 0.6909814323607427
+  },
+  {
+   "task": "maths",
+   "temperature": 1.0,
+   "guesses": 8,
+   "baseline": 27.987928728614524,
+   "tokens_per_second": 23.071945387343245,
+   "speedup": 0.8243534421950548,
+   "acceptance": 0.5947640117994101
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 1,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 20.38309974005302,
+   "speedup": 0.7264923260928244,
+   "acceptance": 0.6736292428198434
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 2,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 19.788330827025238,
+   "speedup": 0.705293634204751,
+   "acceptance": 0.5260084925690022
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 3,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 19.44869402142666,
+   "speedup": 0.6931883344185172,
+   "acceptance": 0.49210413999146396
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 4,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 18.140597992438458,
+   "speedup": 0.6465653114744144,
+   "acceptance": 0.42962184873949577
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 6,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 14.976276190634415,
+   "speedup": 0.5337828821277347,
+   "acceptance": 0.31877510040160645
+  },
+  {
+   "task": "writing",
+   "temperature": 1.0,
+   "guesses": 8,
+   "baseline": 28.056868610954407,
+   "tokens_per_second": 12.762788507690255,
+   "speedup": 0.4548899837919619,
+   "acceptance": 0.2595389507154213
+  }
+ ],
+ "device": "Tesla T4"
+}

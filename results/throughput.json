@@ -1,0 +1,80 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "requests": 512,
+ "output_tokens": 39274,
+ "rows": [
+  {
+   "name": "engine, cuda attention",
+   "seconds": 67.60762636699997,
+   "tokens_per_second": 580.9107952822624,
+   "median_latency": 28.966086029999985,
+   "p95_latency": 55.16694067369996,
+   "max_batch": 32,
+   "prefill_steps": 412,
+   "decode_steps": 1591,
+   "preemptions": 0,
+   "reused_tokens": 8992,
+   "peak_batch": 32,
+   "tokens_per_cache_slot": 1.0476075706146606
+  },
+  {
+   "name": "engine, cuda attention",
+   "seconds": 49.56287359699991,
+   "tokens_per_second": 792.4076460808216,
+   "median_latency": 20.841701870499946,
+   "p95_latency": 38.03704049759996,
+   "max_batch": 64,
+   "prefill_steps": 320,
+   "decode_steps": 989,
+   "preemptions": 0,
+   "reused_tokens": 8992,
+   "peak_batch": 64,
+   "tokens_per_cache_slot": 1.0500993115502228
+  },
+  {
+   "name": "engine, cuda attention",
+   "seconds": 37.18710317399996,
+   "tokens_per_second": 1056.1188328178016,
+   "median_latency": 15.285500623999951,
+   "p95_latency": 27.559033742999986,
+   "max_batch": 128,
+   "prefill_steps": 183,
+   "decode_steps": 677,
+   "preemptions": 0,
+   "reused_tokens": 8992,
+   "peak_batch": 128,
+   "tokens_per_cache_slot": 1.0533404472066963
+  },
+  {
+   "name": "engine, copy attention",
+   "seconds": 133.26543552399994,
+   "tokens_per_second": 294.70507371678605,
+   "median_latency": 64.48471401949996,
+   "p95_latency": 117.12832094639992,
+   "max_batch": 64,
+   "prefill_steps": 320,
+   "decode_steps": 989,
+   "preemptions": 0,
+   "reused_tokens": 8992,
+   "peak_batch": 64,
+   "tokens_per_cache_slot": 1.0500993115502228
+  },
+  {
+   "name": "Hugging Face, static batches",
+   "seconds": 545.310779696,
+   "tokens_per_second": 72.02131603173969,
+   "median_latency": 313.35054684199997,
+   "p95_latency": 545.310753575,
+   "max_batch": 32
+  },
+  {
+   "name": "Hugging Face, static batches",
+   "seconds": 630.0360798939998,
+   "tokens_per_second": 62.33611257089854,
+   "median_latency": 367.19802768099987,
+   "p95_latency": 630.03600501,
+   "max_batch": 64
+  }
+ ],
+ "device": "Tesla T4"
+}

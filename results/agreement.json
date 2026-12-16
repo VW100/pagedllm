@@ -1,0 +1,9 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "answers": 48,
+ "identical": 42,
+ "tokens": 4608,
+ "differing": 6,
+ "largest_gap": 0.015625,
+ "device": "Tesla T4"
+}
