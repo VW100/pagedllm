@@ -4,21 +4,21 @@
  "rows": [
   {
    "shared": false,
-   "seconds": 44.264280362000136,
+   "seconds": 45.46443740199993,
    "prompt_tokens": 195600,
    "reused_tokens": 0,
    "peak_batch": 42,
    "preemptions": 3,
-   "mean_time_to_first_token": 20.75873013516407
+   "mean_time_to_first_token": 21.211175907453036
   },
   {
    "shared": true,
-   "seconds": 6.932249848000083,
+   "seconds": 7.22353763000001,
    "prompt_tokens": 195600,
    "reused_tokens": 191008,
    "peak_batch": 64,
    "preemptions": 0,
-   "mean_time_to_first_token": 2.4508718906875373
+   "mean_time_to_first_token": 2.532782287437552
   }
  ],
  "device": "Tesla T4"
