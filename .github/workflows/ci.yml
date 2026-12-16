@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+
+  # The runners have no GPU, so the kernel is compiled here but only run on a real one.
+  compile-cuda:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the CUDA compiler and PyTorch headers
+        run: |
+          pip install -q --target /tmp/cuda "cuda-toolkit[nvcc,cudart,crt,cccl]==13.0.*" "nvidia-nvvm==13.0.*"
+          pip install -q --no-deps --target /tmp/torch "torch==2.11.0" --index-url https://download.pytorch.org/whl/cu130
+      - name: Compile the kernel
+        run: scripts/compile_kernel.sh /tmp/cuda /tmp/torch
