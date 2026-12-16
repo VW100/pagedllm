@@ -1,0 +1,16 @@
+[project]
+name = "pagedllm"
+version = "0.1.0"
+description = "LLM serving from scratch: paged attention in CUDA, continuous batching, speculative decoding"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "numpy", "safetensors"]
+
+[project.optional-dependencies]
+dev = ["pytest", "transformers"]
+bench = ["transformers", "huggingface_hub", "matplotlib", "ninja"]
+
+[tool.setuptools]
+packages = ["pagedllm"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
